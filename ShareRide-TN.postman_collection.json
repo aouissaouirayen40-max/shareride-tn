@@ -1,0 +1,242 @@
+{
+  "info": {
+    "name": "ShareRide TN API",
+    "description": "Complete Postman collection for ShareRide TN carpooling API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "token", "value": "" },
+    { "key": "tripId", "value": "" },
+    { "key": "reservationId", "value": "" },
+    { "key": "userId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "🔐 Users",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/users/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ahmed Ben Ali\",\n  \"email\": \"ahmed@example.com\",\n  \"password\": \"password123\",\n  \"phone\": \"+216 22 345 678\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "  pm.collectionVariables.set('userId', res.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/users/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ahmed@example.com\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users/me",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users/{{userId}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "🚗 Trips",
+      "item": [
+        {
+          "name": "Create Trip",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data._id) {",
+                  "  pm.collectionVariables.set('tripId', res.data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/trips",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departureCity\": \"Tunis\",\n  \"arrivalCity\": \"Sfax\",\n  \"date\": \"2026-06-15\",\n  \"time\": \"08:30\",\n  \"price\": 15,\n  \"totalSeats\": 3,\n  \"description\": \"Comfortable ride, no smoking\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List All Trips",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/trips"
+          }
+        },
+        {
+          "name": "Search Trips",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/trips/search?departureCity=Tunis&arrivalCity=Sfax&date=2026-06-15",
+              "query": [
+                { "key": "departureCity", "value": "Tunis" },
+                { "key": "arrivalCity", "value": "Sfax" },
+                { "key": "date", "value": "2026-06-15" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Trip Details",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/trips/{{tripId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "📋 Reservations",
+      "item": [
+        {
+          "name": "Book a Seat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data._id) {",
+                  "  pm.collectionVariables.set('reservationId', res.data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/reservations",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tripId\": \"{{tripId}}\",\n  \"seatsBooked\": 1,\n  \"message\": \"Bonjour, je suis ponctuel!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "My Reservations",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reservations/mine",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Trip Reservations (Driver)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reservations/trip/{{tripId}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Accept Reservation",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/reservations/{{reservationId}}/status",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"status\": \"accepted\" }"
+            }
+          }
+        },
+        {
+          "name": "Refuse Reservation",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/reservations/{{reservationId}}/status",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"status\": \"refused\" }"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "⭐ Reviews",
+      "item": [
+        {
+          "name": "Add Review",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/reviews",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tripId\": \"{{tripId}}\",\n  \"revieweeId\": \"{{userId}}\",\n  \"rating\": 5,\n  \"comment\": \"Excellent conducteur, très ponctuel et agréable!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get User Reviews",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reviews/user/{{userId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

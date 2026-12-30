@@ -1,0 +1,24 @@
+{
+  "name": "shareride-tn",
+  "version": "1.0.0",
+  "description": "Backend API for ShareRide TN - Carpooling app",
+  "scripts": {
+    "dev": "bun run --watch src/index.ts",
+    "start": "bun run src/index.ts",
+    "frontend": "bun run scripts/serve-frontend.ts",
+    "web": "cd frontend-react && npm run dev"
+  },
+  "dependencies": {
+    "elysia": "^1.1.0",
+    "@elysiajs/bearer": "^1.1.0",
+    "@elysiajs/cors": "^1.1.0",
+    "mongoose": "^8.5.0",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/jsonwebtoken": "^9.0.6",
+    "bun-types": "latest"
+  }
+}
